@@ -1,0 +1,15 @@
+{
+  "name": "spec-council",
+  "description": "Marketplace for the spec-council plugin: spec-driven development pipeline with a four-agent council review.",
+  "owner": {
+    "name": "William Martinez",
+    "url": "https://github.com/wmartinez79"
+  },
+  "plugins": [
+    {
+      "name": "spec-council",
+      "source": "./",
+      "description": "Spec-driven development pipeline: specify → plan → tasks, then four-agent council review (Domain, Architecture, Security, QA)"
+    }
+  ]
+}
