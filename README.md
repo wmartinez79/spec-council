@@ -8,7 +8,13 @@ spec-council runs the same spec → plan → tasks pipeline — using the `speci
 
 ### See it catch something
 
-> TODO: replace with a real transcript excerpt — a spec/plan that looked done, and the specific `BLOCKER` a reviewer actually found in it. Not written yet; don't publish this section with a fabricated example.
+First real dogfood run (2026-08-30), against an actual Trello task in a production ERP frontend — not a synthetic demo. The council caught 3 real, source-verified issues across the 4 reviewers, one per reviewer role except Architecture Guardian. Here's the Security Auditor one, condensed from the real report:
+
+> The spec said the document should show the quote's `notes` field "verbatim." The plan copied an existing PDF-builder pattern that looked complete. Security Auditor read the actual `renderTemplate.ts` source, found its doc comment states *"Values should already be HTML-escaped when inserted into markup"* — it does not escape automatically — and confirmed the precedent this plan claimed to follow escapes all 16 of its interpolated values with zero exceptions, while this plan's spec never made that requirement explicit anywhere. `notes` is free-text tenant input rendered directly into a document via `iframe.srcdoc`. That's a real DOM-based XSS path, not a theoretical one — verdict `BLOCK`, with the exact fix required (an explicit escaping requirement plus a `<script>`-payload test case) spelled out in the same report.
+>
+> The spec was amended, the same reviewer re-ran against the fix, verified it against source rather than trusting the new wording, and changed its verdict to `APPROVE`.
+
+The other two: Domain Reviewer caught a plan that copied a single-currency precedent for a multi-currency entity (missing FX/conversion display entirely); QA Planner caught that the project's own constitution mandates integration-test coverage for this category of change, and the task list had none. All three followed the same block → amend → re-verify-against-source cycle, not just a re-read of the new text.
 
 **The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after. One of the benefits of using the skill in Claude Code is that your reviewers run as forked subagents, so each one starts fresh instead of carrying the whole growing thread. Claude says isolation wins over sequencing — give it a try and see for yourself.
 
@@ -25,9 +31,9 @@ The one confirmed capability gap: Cursor has no equivalent to Claude Code's fork
 
 ## How it works
 
-1. **Spec** — writes `.specify/spec.md` from your feature description.
-2. **Plan** — writes `.specify/plan.md`.
-3. **Tasks** — writes `.specify/tasks.md`, one atomic task per line.
+1. **Spec** — writes `specs/<NNN>-<feature-slug>/spec.md`. If [GitHub Spec Kit](https://github.com/github/spec-kit) is installed in the project (and its own agent-native `speckit-specify` skill is present), this phase delegates to it entirely — real numbering, real git-branch hooks, real quality-checklist validation, not reimplemented. Otherwise this skill resolves its own fresh `specs/NNN-slug/` directory and writes a generic template — never a flat, collision-prone path.
+2. **Plan** — writes `plan.md` into the same feature directory, same delegate-if-present logic.
+3. **Tasks** — writes `tasks.md`, one atomic task per line, same logic.
 4. **Council** — four reviewers read the artifacts in sequence and each write a report:
    - Domain Reviewer
    - Architecture Guardian
@@ -36,10 +42,10 @@ The one confirmed capability gap: Cursor has no equivalent to Claude Code's fork
 
    Every reviewer is adversarial by design — each persona is instructed to assume its area is broken until the artifacts prove otherwise (domain rules, architecture fit, security/isolation, test coverage). There's no separate "devil's advocate" role; skepticism is the default posture for all four, not a bolt-on.
 
-   Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing.
-5. **Synthesis** — merges findings into `.specify/council/REPORT.md` and appends council-raised blockers to `tasks.md` as new tasks.
+   Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing. A fixed BLOCKER gets a fresh run of the same reviewer to verify the fix against source, not just a re-read of the new prose.
+5. **Synthesis** — merges findings into the feature directory's `council/REPORT.md` and appends council-raised blockers to `tasks.md` as new tasks.
 
-Nothing outside `.specify/` is touched.
+Nothing outside the feature's own `specs/<NNN>-<slug>/` directory is touched (plus `council/` inside it, which this skill owns even when Spec Kit generated everything else).
 
 ## Install
 
