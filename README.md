@@ -20,6 +20,8 @@ Works with [GitHub's Spec Kit](https://github.com/github/spec-kit) `specify` CLI
    - Security Auditor
    - QA Planner
 
+   Every reviewer is adversarial by design — each persona is instructed to assume its area is broken until the artifacts prove otherwise (domain rules, architecture fit, security/isolation, test coverage). There's no separate "devil's advocate" role; skepticism is the default posture for all four, not a bolt-on.
+
    Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing.
 5. **Synthesis** — merges findings into `.specify/council/REPORT.md` and appends council-raised blockers to `tasks.md` as new tasks.
 
