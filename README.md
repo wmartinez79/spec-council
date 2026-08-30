@@ -7,7 +7,7 @@ Works with [GitHub's Spec Kit](https://github.com/github/spec-kit) `specify` CLI
 ## Supported agents
 
 - **Claude Code** — installable as a skill/plugin, invoked via `/spec-council`.
-- **Cursor** — installable as a custom command, invoked the same way. (Council reviewers run sequentially inline rather than as isolated subagents — see [Cursor support](#cursor-support) below.)
+- **Cursor** — installable as a custom command, invoked the same way. (Council reviewers run sequentially inline rather than as isolated subagents — see [Cursor support](#cursor-support) below.) Shell-out, plain-text clarifying questions, and structured multi-choice questions were all confirmed working from a custom command via smoke test (2026-08-29).
 
 ## How it works
 
@@ -47,7 +47,12 @@ The four review personas ship with generic checklists in [`personas/`](personas/
 
 ## Cursor support
 
-Cursor has no equivalent to Claude Code's forked-subagent tool or its structured `AskUserQuestion` UI. The Cursor command runs all four reviewers sequentially in the same thread instead of as isolated subagents, and clarifying questions are asked as plain chat text instead of a structured picker. Functionally equivalent, less isolated.
+Confirmed via smoke test on a custom command (2026-08-29):
+- **Shell-out** — works. Verified with an unguessable command (random value + timestamp), not just a plausible-looking guess.
+- **Plain-text clarifying questions** — works. The agent genuinely pauses and resumes only after a reply.
+- **Structured multi-choice questions** — works. A real clickable picker (options + Skip/Continue) rendered from a custom command, functionally equivalent to Claude's `AskUserQuestion`.
+
+The one real gap: Cursor has no equivalent to Claude Code's forked-subagent tool. The Cursor command runs all four council reviewers sequentially in the same thread instead of as isolated subagents — same findings, less context isolation between them.
 
 ## License
 
