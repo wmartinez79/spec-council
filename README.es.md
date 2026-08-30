@@ -37,6 +37,8 @@ Una sola skill, un solo destino de instalación — `.claude/skills/spec-council
 - **Claude Code** — su propio formato de skill.
 - **Cursor** — la función Skills de Cursor lee el mismo formato `SKILL.md`, incluyendo `.claude/skills/` como ruta de descubrimiento heredada (legacy) documentada.
 
+Los revisores del council se ejecutan como subagentes realmente aislados en ambos — la herramienta `Agent` de Claude Code (`subagent_type: "fork"`) y la herramienta `Task` de Cursor (`subagent_type: "generalPurpose"`, sin necesidad de registro previo) — confirmado que ambos aíslan genuinamente a cada revisor del resto de la conversación.
+
 ## Instalación
 
 ### Claude Code

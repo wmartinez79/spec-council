@@ -52,7 +52,7 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 
 4. Get the feature description:
    - If the skill was invoked with arguments (e.g. `/spec-council add password reset`), use those as the description.
-   - If no arguments, use AskUserQuestion: "What feature or change should I spec out? Describe it in 1–3 sentences."
+   - If no arguments, ask the user (via a structured-choice tool like Claude Code's `AskUserQuestion` if available, otherwise plain chat text): "What feature or change should I spec out? Describe it in 1–3 sentences."
 
 5. Read `CLAUDE.md` and/or `AGENTS.md` (project root, and nested ones like `api/CLAUDE.md` if present) to load project architecture context. Inject this into every generation prompt and hand it to every council agent below.
 
@@ -106,7 +106,7 @@ Write `<FEATURE_DIR>/spec.md` directly. Use the following structure:
 Use the project's CLAUDE.md/AGENTS.md context to populate Technical Constraints accurately.
 
 ### After spec is written (either path):
-Show the user `<FEATURE_DIR>/spec.md`. Ask (via AskUserQuestion):
+Show the user `<FEATURE_DIR>/spec.md`. Ask (via a structured-choice tool if available, otherwise plain chat text):
 > "Spec is ready. Proceed to plan, or should I clarify requirements first?"
 
 - If clarify: spawn a `fork` agent with prompt: "Read `<FEATURE_DIR>/spec.md`. Ask the user up to 5 targeted clarifying questions about ambiguities, then rewrite it incorporating the answers. Do not change the structure." (If `HAS_SPECKIT_SKILLS` and a `speckit-clarify` skill exists at the same root as `speckit-specify`, prefer delegating to that instead — it's built for exactly this.)
@@ -182,11 +182,17 @@ By this point `<FEATURE_DIR>` is known (from Phase 1, either via `.specify/featu
 mkdir -p <FEATURE_DIR>/council
 ```
 
-Run 4 agents **sequentially**. Each agent is a `fork` that reads `<FEATURE_DIR>`'s artifacts, all prior council reports already written there, and one bundled persona file for its review lens.
+Run 4 agents **sequentially, one isolated subagent per reviewer**. This is a design choice, not a tool limitation — each reviewer explicitly builds on the prior ones' findings, so later agents need earlier reports to already exist. Run them in parallel and you lose that (each would start from zero findings), even on a runtime that supports parallel spawns.
+
+Each agent runs as its own isolated subagent, not inline in this thread:
+- **Claude Code**: the `Agent` tool with `subagent_type: "fork"`.
+- **Cursor**: the `Task` tool with `subagent_type: "generalPurpose"` — confirmed to spawn a genuinely isolated subagent with no parent-context visibility, with no `.cursor/agents/*.md` file needing to exist for that type first.
+
+Use whichever of these your runtime provides. Both give the same property this phase depends on: a subagent that only sees what's in its prompt, not this thread's history.
 
 Persona files live in this skill's own `personas/` directory, next to this file. Resolve the path relative to this SKILL.md — do not assume a working-directory-relative path.
 
-For each agent, use the Agent tool with `subagent_type: "fork"` and the prompt template below. In each template, `<PERSONA>` means: read the full contents of the named persona file from this skill's `personas/` directory and follow it as your instructions for that phase, including its own "before you start" and output sections. Tell each agent explicitly what `<FEATURE_DIR>` resolved to for this run — the personas expect to be told this, not to guess it.
+For each agent, spawn the isolated subagent with the prompt template below. In each template, `<PERSONA>` means: read the full contents of the named persona file from this skill's `personas/` directory and follow it as your instructions for that phase, including its own "before you start" and output sections. Tell each agent explicitly what `<FEATURE_DIR>` resolved to for this run — the personas expect to be told this, not to guess it. Because the subagent has no visibility into this thread, its prompt must be fully self-contained — don't reference anything by "as discussed above," restate it.
 
 ---
 
@@ -205,7 +211,7 @@ Also read, if present:
 - .specify/memory/constitution.md
 ```
 
-After agent completes, read `<FEATURE_DIR>/council/01-domain.md` and check for BLOCK. If BLOCK found, stop Phase 4, show findings to user via AskUserQuestion, and ask: "Domain Reviewer blocked this spec. Amend spec/plan/tasks and re-run, or override and continue?"
+After agent completes, read `<FEATURE_DIR>/council/01-domain.md` and check for BLOCK. If BLOCK found, stop Phase 4, show findings to user (via a structured-choice tool if available, otherwise plain chat text), and ask: "Domain Reviewer blocked this spec. Amend spec/plan/tasks and re-run, or override and continue?"
 
 ---
 

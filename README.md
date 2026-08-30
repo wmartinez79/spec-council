@@ -37,6 +37,8 @@ One skill, one install target — `.claude/skills/spec-council/` — works nativ
 - **Claude Code** — its own skill format.
 - **Cursor** — Cursor's Skills feature reads the same `SKILL.md` format, including `.claude/skills/` as a documented legacy discovery path.
 
+Council reviewers run as real isolated subagents on both — Claude Code's `Agent` tool (`subagent_type: "fork"`) and Cursor's `Task` tool (`subagent_type: "generalPurpose"`, no pre-registration needed) — confirmed to genuinely isolate each reviewer from the rest of the conversation on both platforms.
+
 ## Install
 
 ### Claude Code
