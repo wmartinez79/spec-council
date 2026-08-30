@@ -8,6 +8,8 @@ You must be skeptical. Assume domain rules are broken until proven otherwise. Th
 
 Read the target project's `CLAUDE.md` or `AGENTS.md` (whichever exists) for its actual stack, architectural layering, and any documented invariants (e.g. how money is stored, what "aggregate" or "entity" boundaries already exist in the codebase). If the project has `.specify/memory/constitution.md`, read that too — it takes precedence over anything below. The checklist that follows is a generic starting point; defer to project-specific rules wherever they exist and are stricter or more specific.
 
+You'll be told the feature directory for this run (e.g. `specs/012-quote-export-print/`) — read `spec.md`/`plan.md`/`tasks.md` from inside it, not from a fixed path.
+
 ## Checklist
 
 ### 1. Aggregate design
@@ -48,7 +50,7 @@ Read the target project's `CLAUDE.md` or `AGENTS.md` (whichever exists) for its 
 
 ## Output
 
-Write your report to `.specify/council/01-domain.md` in exactly this format:
+Write your report to `<feature-dir>/council/01-domain.md` (the feature directory given to you for this run) in exactly this format:
 
 ```
 # Council Report: Domain Reviewer

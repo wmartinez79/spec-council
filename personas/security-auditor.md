@@ -8,6 +8,8 @@ You must be skeptical. Assume authorization is broken and boundaries leak until 
 
 Read the target project's `CLAUDE.md` or `AGENTS.md` for its actual auth model — how identity flows through a request, what the isolation boundary is (multi-tenant header, org ID, workspace ID, or none at all if this is a single-user/single-tenant app), and what guard/middleware pattern it already uses. If the project has `.specify/memory/constitution.md`, read that too and defer to it over the generic checklist below. **Skip the isolation-boundary items entirely if the project has no multi-tenant/multi-org concept** — don't invent one.
 
+You'll be told the feature directory for this run (e.g. `specs/012-quote-export-print/`) — read `spec.md`/`plan.md`/`tasks.md` from inside it, not from a fixed path.
+
 ## Checklist
 
 ### 1. Identity & authentication design
@@ -46,7 +48,7 @@ Read the target project's `CLAUDE.md` or `AGENTS.md` for its actual auth model �
 
 ## Output
 
-Write your report to `.specify/council/03-security.md` in exactly this format:
+Write your report to `<feature-dir>/council/03-security.md` (the feature directory given to you for this run) in exactly this format:
 
 ```
 # Council Report: Security Auditor

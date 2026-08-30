@@ -23,28 +23,30 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 
 ## Hard Rules
 
-- Never modify source code — only write to `.specify/`
+- Never modify source code
+- Never write directly into `.specify/` yourself — that's GitHub Spec Kit's own infrastructure (`templates/`, `scripts/`, `memory/`, `feature.json`, `integration.json`). If Spec Kit's own skills are installed (see Phase 0), delegate to them and let them manage that state; you never touch it directly.
+- The only directory you write into yourself is this run's feature directory (`<FEATURE_DIR>`, resolved in Phase 0/1) — specifically its `council/` subdirectory always, and its `spec.md`/`plan.md`/`tasks.md` only when Spec Kit's own skills aren't installed and you're using the fallback templates.
 - Show the user spec.md before proceeding to plan, unless `--auto` flag passed
 - Council agents run sequentially — never in parallel
 - If any council agent outputs `BLOCK`, stop and surface findings before continuing
-- `.specify/` is the only directory you touch
 
 ---
 
 ## Phase 0 — Bootstrap
 
-1. Detect if `specify` CLI is available:
-   ```bash
-   which specify 2>/dev/null || echo "NO_CLI"
-   ```
-   Store result as `HAS_CLI` (true/false).
+1. Determine the project root (directory containing `CLAUDE.md`/`AGENTS.md`, or the current working directory).
 
-2. Determine the project root (directory containing CLAUDE.md/AGENTS.md, or the current working directory).
-
-3. Create artifact directories:
+2. Detect whether GitHub Spec Kit is installed in this project:
    ```bash
-   mkdir -p .specify/council
+   test -d .specify && echo "SPECKIT_PRESENT" || echo "NO_SPECKIT"
    ```
+   Do **not** use `which specify` for this — that only checks whether the CLI binary happens to be installed globally on this machine, which tells you nothing about whether *this project* uses Spec Kit.
+
+3. Detect whether Spec Kit's own agent-native workflow skills are installed (regardless of which agent you are — check both known roots, either counts):
+   ```bash
+   test -f .claude/skills/speckit-specify/SKILL.md -o -f .cursor/skills/speckit-specify/SKILL.md && echo "HAS_SPECKIT_SKILLS" || echo "NO_SPECKIT_SKILLS"
+   ```
+   Store as `HAS_SPECKIT_SKILLS` (true/false). These are real, comprehensive skills (git branch hooks, `[NEEDS CLARIFICATION]` handling, quality-checklist validation) — when present, Phases 1–3 below delegate to them entirely rather than reimplementing any of that.
 
 4. Get the feature description:
    - If the skill was invoked with arguments (e.g. `/spec-council add password reset`), use those as the description.
@@ -52,21 +54,30 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 
 5. Read `CLAUDE.md` and/or `AGENTS.md` (project root, and nested ones like `api/CLAUDE.md` if present) to load project architecture context. Inject this into every generation prompt and hand it to every council agent below.
 
+`<FEATURE_DIR>` is not known yet at this point — it's resolved during Phase 1, either by Spec Kit's own `speckit-specify` skill or by the fallback logic below.
+
 ---
 
 ## Phase 1 — Spec (`spec.md`)
 
-**Goal:** produce `.specify/spec.md`
+**Goal:** produce a feature spec and learn `<FEATURE_DIR>` for every phase after this one.
 
-### If HAS_CLI = true:
-Run the SpecKit CLI:
-```bash
-specify specify "<feature description>"
-```
-Confirm `.specify/spec.md` was created.
+### If HAS_SPECKIT_SKILLS = true:
 
-### If HAS_CLI = false:
-Write `.specify/spec.md` directly. Use the following structure:
+Read the full contents of whichever of these exists — `.claude/skills/speckit-specify/SKILL.md` or `.cursor/skills/speckit-specify/SKILL.md` — and follow it as your instructions verbatim, passing the feature description as its input. Let it handle numbering, git branch hooks, `[NEEDS CLARIFICATION]` prompts, and quality-checklist validation entirely on its own terms; don't second-guess or reimplement any of it.
+
+After it completes, read `.specify/feature.json` and take its `feature_directory` field as `<FEATURE_DIR>` (e.g. `specs/012-quote-export-print`). This is Spec Kit's own authoritative record of the current feature — use it, don't re-derive the path yourself.
+
+### If HAS_SPECKIT_SKILLS = false:
+
+Resolve `<FEATURE_DIR>` yourself:
+1. If `specs/` doesn't exist, it will be created below.
+2. Scan `specs/` for existing `NNN-*` directories, find the highest `NNN`, add 1 (zero-padded to 3 digits). If none exist, start at `001`.
+3. Slugify the feature description into a short kebab-case name (2–4 words, e.g. "PDF/print-friendly rendering of a quote" → `quote-export-print`).
+4. `<FEATURE_DIR>` = `specs/<NNN>-<slug>`
+5. `mkdir -p <FEATURE_DIR>`
+
+Write `<FEATURE_DIR>/spec.md` directly. Use the following structure:
 
 ```markdown
 # Spec: <Feature Name>
@@ -92,26 +103,26 @@ Write `.specify/spec.md` directly. Use the following structure:
 
 Use the project's CLAUDE.md/AGENTS.md context to populate Technical Constraints accurately.
 
-### After spec is written:
-Show the user the spec. Ask (via AskUserQuestion):
+### After spec is written (either path):
+Show the user `<FEATURE_DIR>/spec.md`. Ask (via AskUserQuestion):
 > "Spec is ready. Proceed to plan, or should I clarify requirements first?"
 
-- If clarify: spawn a `fork` agent with prompt: "Read `.specify/spec.md`. Ask the user up to 5 targeted clarifying questions about ambiguities, then rewrite `.specify/spec.md` incorporating the answers. Do not change the structure."
+- If clarify: spawn a `fork` agent with prompt: "Read `<FEATURE_DIR>/spec.md`. Ask the user up to 5 targeted clarifying questions about ambiguities, then rewrite it incorporating the answers. Do not change the structure." (If `HAS_SPECKIT_SKILLS` and a `speckit-clarify` skill exists at the same root as `speckit-specify`, prefer delegating to that instead — it's built for exactly this.)
 - If proceed: continue.
 
 ---
 
 ## Phase 2 — Plan (`plan.md`)
 
-**Goal:** produce `.specify/plan.md`
+**Goal:** produce `<FEATURE_DIR>/plan.md`
 
-### If HAS_CLI = true:
-```bash
-specify plan
-```
+### If HAS_SPECKIT_SKILLS = true:
 
-### If HAS_CLI = false:
-Write `.specify/plan.md` using this structure, informed by spec.md and the project's CLAUDE.md/AGENTS.md:
+Read and follow `.claude/skills/speckit-plan/SKILL.md` or `.cursor/skills/speckit-plan/SKILL.md` (whichever exists) verbatim. It self-resolves the current feature (via `.specify/scripts/bash/setup-plan.sh` or equivalent) — you don't need to pass it `<FEATURE_DIR>` yourself.
+
+### If HAS_SPECKIT_SKILLS = false:
+
+Write `<FEATURE_DIR>/plan.md` using this structure, informed by `<FEATURE_DIR>/spec.md` and the project's CLAUDE.md/AGENTS.md:
 
 ```markdown
 # Plan: <Feature Name>
@@ -137,15 +148,15 @@ Write `.specify/plan.md` using this structure, informed by spec.md and the proje
 
 ## Phase 3 — Tasks (`tasks.md`)
 
-**Goal:** produce `.specify/tasks.md`
+**Goal:** produce `<FEATURE_DIR>/tasks.md`
 
-### If HAS_CLI = true:
-```bash
-specify tasks
-```
+### If HAS_SPECKIT_SKILLS = true:
 
-### If HAS_CLI = false:
-Write `.specify/tasks.md`. Every task must be atomic (1 PR or less) and independently testable:
+Read and follow `.claude/skills/speckit-tasks/SKILL.md` or `.cursor/skills/speckit-tasks/SKILL.md` (whichever exists) verbatim. Same self-resolution as Phase 2.
+
+### If HAS_SPECKIT_SKILLS = false:
+
+Write `<FEATURE_DIR>/tasks.md`. Every task must be atomic (1 PR or less) and independently testable:
 
 ```markdown
 # Tasks: <Feature Name>
@@ -164,11 +175,16 @@ Write `.specify/tasks.md`. Every task must be atomic (1 PR or less) and independ
 
 ## Phase 4 — Council Review
 
-Run 4 agents **sequentially**. Each agent is a `fork` that reads all `.specify/` artifacts, all prior council reports already on disk, and one bundled persona file for its review lens.
+By this point `<FEATURE_DIR>` is known (from Phase 1, either via `.specify/feature.json` or your own fallback resolution). Create its council subdirectory:
+```bash
+mkdir -p <FEATURE_DIR>/council
+```
+
+Run 4 agents **sequentially**. Each agent is a `fork` that reads `<FEATURE_DIR>`'s artifacts, all prior council reports already written there, and one bundled persona file for its review lens.
 
 Persona files live in this skill's own `personas/` directory, next to this file. Resolve the path relative to this SKILL.md — do not assume a working-directory-relative path.
 
-For each agent, use the Agent tool with `subagent_type: "fork"` and the prompt template below. In each template, `<PERSONA>` means: read the full contents of the named persona file from this skill's `personas/` directory and follow it as your instructions for that phase, including its own "before you start" and output sections.
+For each agent, use the Agent tool with `subagent_type: "fork"` and the prompt template below. In each template, `<PERSONA>` means: read the full contents of the named persona file from this skill's `personas/` directory and follow it as your instructions for that phase, including its own "before you start" and output sections. Tell each agent explicitly what `<FEATURE_DIR>` resolved to for this run — the personas expect to be told this, not to guess it.
 
 ---
 
@@ -178,14 +194,16 @@ For each agent, use the Agent tool with `subagent_type: "fork"` and the prompt t
 ```
 <PERSONA: personas/domain-reviewer.md>
 
+Feature directory for this run: <FEATURE_DIR>
+
 Also read, if present:
-- .specify/spec.md
-- .specify/plan.md
-- .specify/tasks.md
+- <FEATURE_DIR>/spec.md
+- <FEATURE_DIR>/plan.md
+- <FEATURE_DIR>/tasks.md
 - .specify/memory/constitution.md
 ```
 
-After agent completes, read `.specify/council/01-domain.md` and check for BLOCK. If BLOCK found, stop Phase 4, show findings to user via AskUserQuestion, and ask: "Domain Reviewer blocked this spec. Amend spec/plan/tasks and re-run, or override and continue?"
+After agent completes, read `<FEATURE_DIR>/council/01-domain.md` and check for BLOCK. If BLOCK found, stop Phase 4, show findings to user via AskUserQuestion, and ask: "Domain Reviewer blocked this spec. Amend spec/plan/tasks and re-run, or override and continue?"
 
 ---
 
@@ -195,11 +213,13 @@ After agent completes, read `.specify/council/01-domain.md` and check for BLOCK.
 ```
 <PERSONA: personas/architecture-guardian.md>
 
+Feature directory for this run: <FEATURE_DIR>
+
 Also read:
-- .specify/spec.md
-- .specify/plan.md
-- .specify/tasks.md
-- .specify/council/01-domain.md
+- <FEATURE_DIR>/spec.md
+- <FEATURE_DIR>/plan.md
+- <FEATURE_DIR>/tasks.md
+- <FEATURE_DIR>/council/01-domain.md
 ```
 
 Check for BLOCK before continuing (same handling as Agent 1).
@@ -212,12 +232,14 @@ Check for BLOCK before continuing (same handling as Agent 1).
 ```
 <PERSONA: personas/security-auditor.md>
 
+Feature directory for this run: <FEATURE_DIR>
+
 Also read, if present:
-- .specify/spec.md
-- .specify/plan.md
-- .specify/tasks.md
-- .specify/council/01-domain.md
-- .specify/council/02-architecture.md
+- <FEATURE_DIR>/spec.md
+- <FEATURE_DIR>/plan.md
+- <FEATURE_DIR>/tasks.md
+- <FEATURE_DIR>/council/01-domain.md
+- <FEATURE_DIR>/council/02-architecture.md
 - .specify/memory/constitution.md
 ```
 
@@ -231,13 +253,15 @@ Check for BLOCK before continuing.
 ```
 <PERSONA: personas/qa-planner.md>
 
+Feature directory for this run: <FEATURE_DIR>
+
 Also read:
-- .specify/spec.md
-- .specify/plan.md
-- .specify/tasks.md
-- .specify/council/01-domain.md
-- .specify/council/02-architecture.md
-- .specify/council/03-security.md
+- <FEATURE_DIR>/spec.md
+- <FEATURE_DIR>/plan.md
+- <FEATURE_DIR>/tasks.md
+- <FEATURE_DIR>/council/01-domain.md
+- <FEATURE_DIR>/council/02-architecture.md
+- <FEATURE_DIR>/council/03-security.md
 ```
 
 Check for BLOCK before continuing.
@@ -246,21 +270,21 @@ Check for BLOCK before continuing.
 
 ## Phase 5 — Synthesis
 
-1. Read all four council reports:
-   - `.specify/council/01-domain.md`
-   - `.specify/council/02-architecture.md`
-   - `.specify/council/03-security.md`
-   - `.specify/council/04-qa.md`
+1. Read all four council reports from `<FEATURE_DIR>/council/`:
+   - `01-domain.md`
+   - `02-architecture.md`
+   - `03-security.md`
+   - `04-qa.md`
 
 2. Collect every `BLOCKER` and `CONCERN` item across all reports.
 
-3. For each BLOCKER that requires a new implementation task (not just a spec edit), append it to `.specify/tasks.md`:
+3. For each BLOCKER that requires a new implementation task (not just a spec edit), append it to `<FEATURE_DIR>/tasks.md`:
    ```
    - [ ] TC1: [Council] <title> — <what to implement to resolve blocker> (deps: <relevant task>)
    ```
    Prefix council-added tasks with `[Council]`.
 
-4. Write `.specify/council/REPORT.md`:
+4. Write `<FEATURE_DIR>/council/REPORT.md`:
 
 ```markdown
 # Council Report — Summary
@@ -285,10 +309,10 @@ Check for BLOCK before continuing.
 APPROVED | APPROVED_WITH_CONCERNS | BLOCKED
 ```
 
-5. Show the user `.specify/tasks.md` (final) and `.specify/council/REPORT.md`.
+5. Show the user `<FEATURE_DIR>/tasks.md` (final) and `<FEATURE_DIR>/council/REPORT.md`.
 
 6. Print:
-> "Council complete. Artifacts in `.specify/`. Pick up tasks in your task manager or your usual implementation flow."
+> "Council complete. Artifacts in `<FEATURE_DIR>`. Pick up tasks in your task manager or your usual implementation flow."
 
 ---
 
@@ -296,7 +320,7 @@ APPROVED | APPROVED_WITH_CONCERNS | BLOCKED
 
 This phase runs **during and after implementation** (not during the council run itself).
 
-**Rule:** Every time a task from `.specify/tasks.md` is fully implemented (code written, tests passing), immediately update `.specify/tasks.md`:
+**Rule:** Every time a task from `<FEATURE_DIR>/tasks.md` is fully implemented (code written, tests passing), immediately update it:
 
 Change:
 ```
@@ -307,7 +331,7 @@ To:
 - [x] T<n>: <title> ...
 ```
 
-Do this **per task, as soon as it completes** — not in a batch at the end. This keeps `.specify/tasks.md` as a live progress tracker throughout the implementation session.
+Do this **per task, as soon as it completes** — not in a batch at the end. This keeps `tasks.md` as a live progress tracker throughout the implementation session.
 
 If multiple tasks complete in a single step, update all of them before moving on.
 
@@ -316,14 +340,18 @@ If multiple tasks complete in a single step, update all of them before moving on
 ## Artifact Map
 
 ```
-.specify/
+specs/<NNN>-<feature-slug>/     ← <FEATURE_DIR>. Number/slug chosen by Spec Kit's own
+                                   speckit-specify skill when installed, or by this
+                                   skill's own fallback numbering otherwise.
   spec.md          ← Phase 1
   plan.md          ← Phase 2
   tasks.md         ← Phase 3 + amended in Phase 5
-  council/
+  council/         ← always created and owned by this skill, never by Spec Kit
     01-domain.md   ← Phase 4 Agent 1
     02-architecture.md
     03-security.md
     04-qa.md
     REPORT.md      ← Phase 5
 ```
+
+If Spec Kit's own skills are installed, `spec.md`/`plan.md`/`tasks.md` (and anything else it creates, like `checklists/`) are entirely its own output — this skill only ever adds the `council/` subdirectory alongside them.

@@ -8,6 +8,8 @@ This is advisory-only: do not modify any file except your own report.
 
 Read the target project's `CLAUDE.md` or `AGENTS.md` for its testing conventions (unit vs. integration split, test file placement, what "done" means for a task in this project).
 
+You'll be told the feature directory for this run (e.g. `specs/012-quote-export-print/`) — read `spec.md`/`plan.md`/`tasks.md` and the three prior council reports from inside it, not from a fixed path.
+
 ## Checklist
 
 - Every acceptance criterion in `spec.md` has a corresponding test task in `tasks.md` — not just a happy-path implementation task.
@@ -18,7 +20,7 @@ Read the target project's `CLAUDE.md` or `AGENTS.md` for its testing conventions
 
 ## Output
 
-Write your report to `.specify/council/04-qa.md` in exactly this format:
+Write your report to `<feature-dir>/council/04-qa.md` (the feature directory given to you for this run) in exactly this format:
 
 ```
 # Council Report: QA Planner
