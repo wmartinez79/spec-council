@@ -43,7 +43,9 @@ Copy `cursor/commands/spec-council.md` into your project's `.cursor/commands/` d
 
 The four review personas ship with generic checklists in [`personas/`](personas/). They're deliberately stack-agnostic — each one reads your project's `CLAUDE.md` (or `AGENTS.md`) for the specifics (stack, tenancy model, money-handling rules, etc.) rather than assuming them. Replace or extend a persona file to tune the review lens for your project.
 
-`personas/` at the repo root is the canonical copy — edit it. `claude/skills/spec-council/personas/` is a duplicate bundled inside the Claude skill package so the plugin installs self-contained (Claude's plugin installer isn't guaranteed to pull files from outside the skill's own directory). If you change a persona, copy it into both places.
+`personas/` at the repo root is the canonical copy — edit it. Two other copies exist and need manual sync when you change a persona:
+- `claude/skills/spec-council/personas/*.md` — bundled inside the Claude skill package so the plugin installs self-contained.
+- `cursor/commands/spec-council.md` — the checklists are inlined directly into the command file itself (not a separate file) since Cursor's install is "copy this one file" and relative-path resolution to sibling files from a custom command is unverified.
 
 ## Cursor support
 
@@ -56,4 +58,4 @@ The one real gap: Cursor has no equivalent to Claude Code's forked-subagent tool
 
 ## License
 
-MIT
+[MIT](LICENSE)
