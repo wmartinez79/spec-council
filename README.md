@@ -6,8 +6,14 @@ Works with [GitHub's Spec Kit](https://github.com/github/spec-kit) `specify` CLI
 
 ## Supported agents
 
-- **Claude Code** — installable as a skill/plugin, invoked via `/spec-council`.
-- **Cursor** — installable as a custom command, invoked the same way. (Council reviewers run sequentially inline rather than as isolated subagents — see [Cursor support](#cursor-support) below.) Shell-out, plain-text clarifying questions, and structured multi-choice questions were all confirmed working from a custom command via smoke test (2026-08-29).
+One skill, one install target — `.claude/skills/spec-council/` — works natively in both:
+
+- **Claude Code** — its own skill format.
+- **Cursor** — Cursor's Skills feature reads the same `SKILL.md` format, including `.claude/skills/` as a documented legacy discovery path. Confirmed working end-to-end (2026-08-29): Cursor discovered the skill, read the bundled personas, and executed Phase 0 correctly against a real project.
+
+No separate Cursor-specific adapter exists — there was one earlier (a self-contained custom command with everything inlined), but it turned out to be solving a problem Cursor's native Skills feature doesn't actually have. Removed in favor of the one shared skill.
+
+The one confirmed capability gap: Cursor has no equivalent to Claude Code's forked-subagent tool, so the four council reviews run sequentially in the same thread there instead of as isolated subagents — same findings, less context isolation between them. Everything else (shell-out, plain-text clarifying questions, structured multi-choice questions) is confirmed working identically on both.
 
 ## How it works
 
@@ -45,24 +51,15 @@ This repo doesn't ship a `.claude-plugin/marketplace.json` yet — only `plugin.
 
 ### Cursor
 
-Copy `cursor/commands/spec-council.md` into your project's `.cursor/commands/` directory.
+Either:
+- **Remote Rule** — Customize → Rules → Add Rule → Remote Rule (GitHub), point it at this repo.
+- **Local copy** — copy `.claude/skills/spec-council/` into your project's own `.claude/skills/` (or `.cursor/skills/`) directory.
 
 ## Customizing the reviewers
 
 The four review personas ship with generic checklists in [`personas/`](personas/). They're deliberately stack-agnostic — each one reads your project's `CLAUDE.md` (or `AGENTS.md`) for the specifics (stack, tenancy model, money-handling rules, etc.) rather than assuming them. Replace or extend a persona file to tune the review lens for your project.
 
-`personas/` at the repo root is the canonical copy — edit it. Two other copies exist and need manual sync when you change a persona:
-- `claude/skills/spec-council/personas/*.md` — bundled inside the Claude skill package so the plugin installs self-contained.
-- `cursor/commands/spec-council.md` — the checklists are inlined directly into the command file itself (not a separate file) since Cursor's install is "copy this one file" and relative-path resolution to sibling files from a custom command is unverified.
-
-## Cursor support
-
-Confirmed via smoke test on a custom command (2026-08-29):
-- **Shell-out** — works. Verified with an unguessable command (random value + timestamp), not just a plausible-looking guess.
-- **Plain-text clarifying questions** — works. The agent genuinely pauses and resumes only after a reply.
-- **Structured multi-choice questions** — works. A real clickable picker (options + Skip/Continue) rendered from a custom command, functionally equivalent to Claude's `AskUserQuestion`.
-
-The one real gap: Cursor has no equivalent to Claude Code's forked-subagent tool. The Cursor command runs all four council reviewers sequentially in the same thread instead of as isolated subagents — same findings, less context isolation between them.
+`personas/` at the repo root is the canonical copy — edit it. `.claude/skills/spec-council/personas/*.md` is a duplicate bundled inside the skill package so it installs self-contained (a plugin/skill installer isn't guaranteed to pull files from outside the skill's own directory). If you change a persona, copy it into both places.
 
 ## License
 

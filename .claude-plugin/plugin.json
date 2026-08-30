@@ -11,5 +11,5 @@
   "repository": "https://github.com/wmartinez79/spec-council",
   "license": "MIT",
   "keywords": ["spec", "review", "council", "development-workflow"],
-  "skills": "./claude/skills/"
+  "skills": "./.claude/skills/"
 }
