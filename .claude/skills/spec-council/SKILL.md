@@ -29,6 +29,8 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 - Show the user spec.md before proceeding to plan, unless `--auto` flag passed
 - Council agents run sequentially — never in parallel
 - If any council agent outputs `BLOCK`, stop and surface findings before continuing
+- **A fixed BLOCKER must be re-verified by a fresh run of the same agent** before continuing — don't take your own amendment's word for it. Feed the agent its own prior report plus the amended artifacts and have it explicitly confirm the fix against source, not just re-read the new prose.
+- **A fixed CONCERN does not require a full agent re-run**, but never leave its origin report silently claiming the issue is still open — append a one-line addendum to that report noting what changed and that it wasn't independently re-verified. An unamended report is a stale record the next agent (or a human) will otherwise trust at face value.
 
 ---
 
@@ -275,6 +277,8 @@ Check for BLOCK before continuing.
    - `02-architecture.md`
    - `03-security.md`
    - `04-qa.md`
+
+   Before tallying, check each report against the *current* state of `spec.md`/`plan.md`/`tasks.md`: if a CONCERN was fixed by direct edit after that report was written and the report was never re-verified (see Hard Rules), don't count it as open in the summary table below — but say so explicitly ("functionally resolved, report not re-verified — see note") rather than silently dropping it or silently presenting it as still-open. Both are dishonest; only a labeled reconciliation is accurate.
 
 2. Collect every `BLOCKER` and `CONCERN` item across all reports.
 
