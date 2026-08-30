@@ -1,8 +1,14 @@
 # spec-council
 
-Spec-driven development pipeline — spec → plan → tasks — followed by a sequential council review. Four specialized reviewers (Domain, Architecture, Security, QA) each critique the artifacts in turn, building on prior findings. Blockers surface automatically as new tasks.
+**[Spec Kit](https://github.com/github/spec-kit) tells you what to build. It doesn't tell you what's wrong with your plan before you build it.**
 
-Works with [GitHub's Spec Kit](https://github.com/github/spec-kit) `specify` CLI when it's installed, and falls back to writing the same artifacts directly when it isn't.
+spec-council runs the same spec → plan → tasks pipeline — using the `specify` CLI when it's installed, or writing the same artifacts directly when it isn't — then adds four adversarial reviewers (Domain, Architecture, Security, QA) that read the plan and try to break it before any code exists. Each one assumes its area is broken until the artifacts prove otherwise. Blockers surface automatically as new tasks, not just prose you have to remember to act on.
+
+### See it catch something
+
+> TODO: replace with a real transcript excerpt — a spec/plan that looked done, and the specific `BLOCKER` a reviewer actually found in it. Not written yet; don't publish this section with a fabricated example.
+
+**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after. Running the council sequentially, which is what happens on Cursor since it has no isolated-subagent primitive, costs *more* than that, not less: each reviewer carries the whole growing thread instead of starting fresh the way Claude Code's forked subagents do. If someone tells you sequential review saves tokens, they're wrong — isolation is the efficiency win, not the sequencing.
 
 ## Supported agents
 
@@ -42,12 +48,11 @@ Local/dev install — clone this repo and point Claude Code at it:
 claude --plugin-dir /path/to/spec-council
 ```
 
-Marketplace install (once listed): add this repo as a marketplace source, then install from it:
+Marketplace install: this repo doubles as its own marketplace.
 ```
-/plugin marketplace add wmartinez79/spec-council
-/plugin install spec-council@spec-council
+claude plugin marketplace add wmartinez79/spec-council
+claude plugin install spec-council@spec-council
 ```
-This repo doesn't ship a `.claude-plugin/marketplace.json` yet — only `plugin.json`, which is enough for the local/dev path above. Marketplace listing is a separate step, not yet done.
 
 ### Cursor
 
