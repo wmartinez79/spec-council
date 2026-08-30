@@ -10,7 +10,7 @@ spec-council runs the same spec → plan → tasks pipeline — using the `speci
 
 Reviewers verify claims against your actual source, not just the prose in front of them. Example of the kind of thing that surfaces: a plan says a field is rendered "verbatim," copying a pattern from elsewhere in the codebase — the Security Auditor checks the actual template-rendering code, finds it doesn't auto-escape, confirms the precedent the plan claims to follow escapes every interpolated value with zero exceptions, and blocks: real XSS path, not a theoretical one. The fix (an explicit escaping requirement plus an injection test case) is spelled out in the same report. A fixed BLOCKER gets a fresh run of the same reviewer to verify the fix against source before the run continues — not a re-read of the new wording.
 
-**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after.
+**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after. One of the benefits of using the skill in Claude Code is that your reviewers run as forked subagents, so each one starts fresh instead of carrying the whole growing thread. Claude says isolation wins over sequencing — give it a try and see for yourself.
 
 ## How it works
 

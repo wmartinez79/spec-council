@@ -10,7 +10,7 @@ spec-council ejecuta el mismo pipeline spec → plan → tasks —usando el CLI 
 
 Los revisores verifican afirmaciones contra tu código real, no solo contra el texto que tienen enfrente. Ejemplo del tipo de cosa que aparece: un plan dice que un campo se renderiza "tal cual", copiando un patrón de otra parte del código — el Security Auditor revisa el código real de renderizado de plantillas, encuentra que no escapa automáticamente, confirma que el precedente que el plan dice seguir escapa cada valor interpolado sin excepción, y bloquea: una ruta XSS real, no teórica. La solución (un requisito explícito de escape más un caso de prueba de inyección) queda especificada en el mismo reporte. Un BLOCKER corregido recibe una nueva ejecución del mismo revisor para verificar la corrección contra el código real antes de continuar — no solo una relectura del texto nuevo.
 
-**La contrapartida honesta:** cuatro pasadas de revisión extra cuestan más tokens que saltarse la revisión por completo — ese es el precio de detectar un chequeo de aislamiento de tenant faltante o un caso límite sin probar antes de lanzarlo, no después.
+**La contrapartida honesta:** cuatro pasadas de revisión extra cuestan más tokens que saltarse la revisión por completo — ese es el precio de detectar un chequeo de aislamiento de tenant faltante o un caso límite sin probar antes de lanzarlo, no después. Uno de los beneficios de usar la skill en Claude Code es que tus revisores se ejecutan como subagentes bifurcados (forked), así que cada uno empieza de cero en vez de arrastrar todo el hilo cada vez más largo. Claude dice que el aislamiento le gana a la secuenciación — pruébalo tú mismo.
 
 ## Cómo funciona
 
