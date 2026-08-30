@@ -1,5 +1,7 @@
 # spec-council
 
+*English | [Español](README.es.md)*
+
 **[Spec Kit](https://github.com/github/spec-kit) tells you what to build. It doesn't tell you what's wrong with your plan before you build it.**
 
 spec-council runs the same spec → plan → tasks pipeline — using the `specify` CLI when it's installed, or writing the same artifacts directly when it isn't — then adds four adversarial reviewers (Domain, Architecture, Security, QA) that read the plan and try to break it before any code exists. Each one assumes its area is broken until the artifacts prove otherwise. Blockers surface automatically as new tasks, not just prose you have to remember to act on.
