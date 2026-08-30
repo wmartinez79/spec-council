@@ -8,26 +8,15 @@ spec-council ejecuta el mismo pipeline spec → plan → tasks —usando el CLI 
 
 ### Míralo detectar algo
 
-> TODO: reemplazar con un extracto real de una transcripción — un spec/plan que parecía listo, y el `BLOCKER` específico que un revisor realmente encontró en él. Aún no está escrito; no publicar esta sección con un ejemplo inventado.
+Los revisores verifican afirmaciones contra tu código real, no solo contra el texto que tienen enfrente. Ejemplo del tipo de cosa que aparece: un plan dice que un campo se renderiza "tal cual", copiando un patrón de otra parte del código — el Security Auditor revisa el código real de renderizado de plantillas, encuentra que no escapa automáticamente, confirma que el precedente que el plan dice seguir escapa cada valor interpolado sin excepción, y bloquea: una ruta XSS real, no teórica. La solución (un requisito explícito de escape más un caso de prueba de inyección) queda especificada en el mismo reporte. Un BLOCKER corregido recibe una nueva ejecución del mismo revisor para verificar la corrección contra el código real antes de continuar — no solo una relectura del texto nuevo.
 
-**La contrapartida honesta:** cuatro pasadas de revisión extra cuestan más tokens que saltarse la revisión por completo — ese es el precio de detectar un chequeo de aislamiento de tenant faltante o un caso límite sin probar antes de lanzarlo, no después. Uno de los beneficios de usar la skill en Claude Code es que tus revisores se ejecutan como subagentes bifurcados (forked), así que cada uno empieza de cero en vez de arrastrar todo el hilo cada vez más largo. Claude dice que el aislamiento le gana a la secuenciación — pruébalo tú mismo.
-
-## Agentes compatibles
-
-Una sola skill, un solo destino de instalación — `.claude/skills/spec-council/` — funciona de forma nativa en ambos:
-
-- **Claude Code** — su propio formato de skill.
-- **Cursor** — la función Skills de Cursor lee el mismo formato `SKILL.md`, incluyendo `.claude/skills/` como ruta de descubrimiento heredada (legacy) documentada. Confirmado funcionando de extremo a extremo (2026-08-29): Cursor descubrió la skill, leyó las personas incluidas, y ejecutó la Fase 0 correctamente contra un proyecto real.
-
-No existe un adaptador específico para Cursor por separado — hubo uno antes (un comando personalizado autocontenido con todo incluido en línea), pero resultó estar resolviendo un problema que la función nativa de Skills de Cursor en realidad no tiene. Eliminado en favor de la skill compartida única.
-
-La única brecha de capacidad confirmada: Cursor no tiene equivalente a la herramienta de subagentes bifurcados de Claude Code, así que las cuatro revisiones del consejo se ejecutan secuencialmente en el mismo hilo ahí en vez de como subagentes aislados — mismos hallazgos, menos aislamiento de contexto entre ellos. Todo lo demás (ejecución de shell, preguntas aclaratorias en texto plano, preguntas de opción múltiple estructuradas) está confirmado funcionando de forma idéntica en ambos.
+**La contrapartida honesta:** cuatro pasadas de revisión extra cuestan más tokens que saltarse la revisión por completo — ese es el precio de detectar un chequeo de aislamiento de tenant faltante o un caso límite sin probar antes de lanzarlo, no después.
 
 ## Cómo funciona
 
-1. **Spec** — escribe `.specify/spec.md` a partir de tu descripción de la funcionalidad.
-2. **Plan** — escribe `.specify/plan.md`.
-3. **Tasks** — escribe `.specify/tasks.md`, una tarea atómica por línea.
+1. **Spec** — escribe `specs/<NNN>-<feature-slug>/spec.md`. Si [GitHub Spec Kit](https://github.com/github/spec-kit) está instalado en el proyecto (y su propia skill nativa `speckit-specify` está presente), esta fase delega en ella por completo — numeración real, hooks de rama de git reales, validación real del checklist de calidad, sin reimplementar nada. De lo contrario, esta skill resuelve su propio directorio nuevo `specs/NNN-slug/` y escribe una plantilla genérica — nunca una ruta plana propensa a colisiones.
+2. **Plan** — escribe `plan.md` en el mismo directorio de la funcionalidad, con la misma lógica de delegar si está presente.
+3. **Tasks** — escribe `tasks.md`, una tarea atómica por línea, misma lógica.
 4. **Council** — cuatro revisores leen los artefactos en secuencia y cada uno escribe un reporte:
    - Domain Reviewer
    - Architecture Guardian
@@ -37,9 +26,16 @@ La única brecha de capacidad confirmada: Cursor no tiene equivalente a la herra
    Cada revisor es adversarial por diseño — cada persona tiene instrucciones de asumir que su área está rota hasta que los artefactos demuestren lo contrario (reglas de dominio, encaje arquitectónico, seguridad/aislamiento, cobertura de pruebas). No hay un rol separado de "abogado del diablo"; el escepticismo es la postura por defecto de los cuatro, no un añadido.
 
    Cualquier revisor puede emitir `BLOCK`; un bloqueo pausa la ejecución y muestra el hallazgo antes de continuar.
-5. **Synthesis** — combina los hallazgos en `.specify/council/REPORT.md` y agrega los bloqueos del consejo a `tasks.md` como nuevas tareas.
+5. **Synthesis** — combina los hallazgos en `council/REPORT.md` dentro del directorio de la funcionalidad y agrega los bloqueos del consejo a `tasks.md` como nuevas tareas.
 
-No se toca nada fuera de `.specify/`.
+No se toca nada fuera del propio directorio `specs/<NNN>-<slug>/` de la funcionalidad (además de `council/` dentro de él, que esta skill posee incluso cuando Spec Kit generó todo lo demás).
+
+## Agentes compatibles
+
+Una sola skill, un solo destino de instalación — `.claude/skills/spec-council/` — funciona de forma nativa en ambos:
+
+- **Claude Code** — su propio formato de skill.
+- **Cursor** — la función Skills de Cursor lee el mismo formato `SKILL.md`, incluyendo `.claude/skills/` como ruta de descubrimiento heredada (legacy) documentada.
 
 ## Instalación
 

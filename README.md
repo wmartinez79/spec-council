@@ -8,26 +8,9 @@ spec-council runs the same spec → plan → tasks pipeline — using the `speci
 
 ### See it catch something
 
-First real dogfood run (2026-08-30), against an actual Trello task in a production ERP frontend — not a synthetic demo. The council caught 3 real, source-verified issues across the 4 reviewers, one per reviewer role except Architecture Guardian. Here's the Security Auditor one, condensed from the real report:
+Reviewers verify claims against your actual source, not just the prose in front of them. Example of the kind of thing that surfaces: a plan says a field is rendered "verbatim," copying a pattern from elsewhere in the codebase — the Security Auditor checks the actual template-rendering code, finds it doesn't auto-escape, confirms the precedent the plan claims to follow escapes every interpolated value with zero exceptions, and blocks: real XSS path, not a theoretical one. The fix (an explicit escaping requirement plus an injection test case) is spelled out in the same report. A fixed BLOCKER gets a fresh run of the same reviewer to verify the fix against source before the run continues — not a re-read of the new wording.
 
-> The spec said the document should show the quote's `notes` field "verbatim." The plan copied an existing PDF-builder pattern that looked complete. Security Auditor read the actual `renderTemplate.ts` source, found its doc comment states *"Values should already be HTML-escaped when inserted into markup"* — it does not escape automatically — and confirmed the precedent this plan claimed to follow escapes all 16 of its interpolated values with zero exceptions, while this plan's spec never made that requirement explicit anywhere. `notes` is free-text tenant input rendered directly into a document via `iframe.srcdoc`. That's a real DOM-based XSS path, not a theoretical one — verdict `BLOCK`, with the exact fix required (an explicit escaping requirement plus a `<script>`-payload test case) spelled out in the same report.
->
-> The spec was amended, the same reviewer re-ran against the fix, verified it against source rather than trusting the new wording, and changed its verdict to `APPROVE`.
-
-The other two: Domain Reviewer caught a plan that copied a single-currency precedent for a multi-currency entity (missing FX/conversion display entirely); QA Planner caught that the project's own constitution mandates integration-test coverage for this category of change, and the task list had none. All three followed the same block → amend → re-verify-against-source cycle, not just a re-read of the new text.
-
-**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after. One of the benefits of using the skill in Claude Code is that your reviewers run as forked subagents, so each one starts fresh instead of carrying the whole growing thread. Claude says isolation wins over sequencing — give it a try and see for yourself.
-
-## Supported agents
-
-One skill, one install target — `.claude/skills/spec-council/` — works natively in both:
-
-- **Claude Code** — its own skill format.
-- **Cursor** — Cursor's Skills feature reads the same `SKILL.md` format, including `.claude/skills/` as a documented legacy discovery path. Confirmed working end-to-end (2026-08-29): Cursor discovered the skill, read the bundled personas, and executed Phase 0 correctly against a real project.
-
-No separate Cursor-specific adapter exists — there was one earlier (a self-contained custom command with everything inlined), but it turned out to be solving a problem Cursor's native Skills feature doesn't actually have. Removed in favor of the one shared skill.
-
-The one confirmed capability gap: Cursor has no equivalent to Claude Code's forked-subagent tool, so the four council reviews run sequentially in the same thread there instead of as isolated subagents — same findings, less context isolation between them. Everything else (shell-out, plain-text clarifying questions, structured multi-choice questions) is confirmed working identically on both.
+**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after.
 
 ## How it works
 
@@ -42,10 +25,17 @@ The one confirmed capability gap: Cursor has no equivalent to Claude Code's fork
 
    Every reviewer is adversarial by design — each persona is instructed to assume its area is broken until the artifacts prove otherwise (domain rules, architecture fit, security/isolation, test coverage). There's no separate "devil's advocate" role; skepticism is the default posture for all four, not a bolt-on.
 
-   Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing. A fixed BLOCKER gets a fresh run of the same reviewer to verify the fix against source, not just a re-read of the new prose.
+   Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing.
 5. **Synthesis** — merges findings into the feature directory's `council/REPORT.md` and appends council-raised blockers to `tasks.md` as new tasks.
 
 Nothing outside the feature's own `specs/<NNN>-<slug>/` directory is touched (plus `council/` inside it, which this skill owns even when Spec Kit generated everything else).
+
+## Supported agents
+
+One skill, one install target — `.claude/skills/spec-council/` — works natively in both:
+
+- **Claude Code** — its own skill format.
+- **Cursor** — Cursor's Skills feature reads the same `SKILL.md` format, including `.claude/skills/` as a documented legacy discovery path.
 
 ## Install
 
