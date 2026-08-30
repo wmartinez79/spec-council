@@ -66,6 +66,10 @@ Las cuatro personas de revisión vienen con checklists genéricos en [`personas/
 
 `personas/` en la raíz del repo es la copia canónica — edítala ahí. `.claude/skills/spec-council/personas/*.md` es una copia duplicada empaquetada dentro de la skill para que se instale de forma autocontenida (un instalador de plugin/skill no tiene garantizado poder traer archivos de fuera del propio directorio de la skill). Si cambias una persona, cópiala en ambos lugares.
 
+## Historial de cambios
+
+[CHANGELOG.md](CHANGELOG.md)
+
 ## Licencia
 
 [MIT](LICENSE)

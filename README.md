@@ -66,6 +66,10 @@ The four review personas ship with generic checklists in [`personas/`](personas/
 
 `personas/` at the repo root is the canonical copy — edit it. `.claude/skills/spec-council/personas/*.md` is a duplicate bundled inside the skill package so it installs self-contained (a plugin/skill installer isn't guaranteed to pull files from outside the skill's own directory). If you change a persona, copy it into both places.
 
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md)
+
 ## License
 
 [MIT](LICENSE)
