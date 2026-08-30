@@ -31,9 +31,17 @@ Nothing outside `.specify/` is touched.
 
 ### Claude Code
 
+Local/dev install — clone this repo and point Claude Code at it:
 ```
-/plugin install wmartinez79/spec-council
+claude --plugin-dir /path/to/spec-council
 ```
+
+Marketplace install (once listed): add this repo as a marketplace source, then install from it:
+```
+/plugin marketplace add wmartinez79/spec-council
+/plugin install spec-council@spec-council
+```
+This repo doesn't ship a `.claude-plugin/marketplace.json` yet — only `plugin.json`, which is enough for the local/dev path above. Marketplace listing is a separate step, not yet done.
 
 ### Cursor
 

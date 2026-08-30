@@ -1,0 +1,15 @@
+{
+  "name": "spec-council",
+  "displayName": "Spec Council",
+  "version": "1.0.0",
+  "description": "Spec-driven development pipeline: specify → plan → tasks, then four-agent council review (Domain, Architecture, Security, QA)",
+  "author": {
+    "name": "William Martinez",
+    "url": "https://github.com/wmartinez79"
+  },
+  "homepage": "https://github.com/wmartinez79/spec-council",
+  "repository": "https://github.com/wmartinez79/spec-council",
+  "license": "MIT",
+  "keywords": ["spec", "review", "council", "development-workflow"],
+  "skills": "./claude/skills/"
+}
