@@ -10,7 +10,7 @@ spec-council ejecuta el mismo pipeline spec → plan → tasks —usando el CLI 
 
 > TODO: reemplazar con un extracto real de una transcripción — un spec/plan que parecía listo, y el `BLOCKER` específico que un revisor realmente encontró en él. Aún no está escrito; no publicar esta sección con un ejemplo inventado.
 
-**La contrapartida honesta:** cuatro pasadas de revisión extra cuestan más tokens que saltarse la revisión por completo — ese es el precio de detectar un chequeo de aislamiento de tenant faltante o un caso límite sin probar antes de lanzarlo, no después. Ejecutar el consejo de forma secuencial, que es lo que pasa en Cursor porque no tiene una primitiva de subagentes aislados, cuesta *más* que eso, no menos: cada revisor arrastra todo el hilo cada vez más largo en lugar de empezar de cero como hacen los subagentes bifurcados (forked) de Claude Code. Si alguien te dice que la revisión secuencial ahorra tokens, está equivocado — el aislamiento es la ventaja de eficiencia, no la secuenciación.
+**La contrapartida honesta:** cuatro pasadas de revisión extra cuestan más tokens que saltarse la revisión por completo — ese es el precio de detectar un chequeo de aislamiento de tenant faltante o un caso límite sin probar antes de lanzarlo, no después. Uno de los beneficios de usar la skill en Claude Code es que tus revisores se ejecutan como subagentes bifurcados (forked), así que cada uno empieza de cero en vez de arrastrar todo el hilo cada vez más largo. Claude dice que el aislamiento le gana a la secuenciación — pruébalo tú mismo.
 
 ## Agentes compatibles
 

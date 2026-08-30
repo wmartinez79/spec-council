@@ -10,7 +10,7 @@ spec-council runs the same spec → plan → tasks pipeline — using the `speci
 
 > TODO: replace with a real transcript excerpt — a spec/plan that looked done, and the specific `BLOCKER` a reviewer actually found in it. Not written yet; don't publish this section with a fabricated example.
 
-**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after. Running the council sequentially, which is what happens on Cursor since it has no isolated-subagent primitive, costs *more* than that, not less: each reviewer carries the whole growing thread instead of starting fresh the way Claude Code's forked subagents do. If someone tells you sequential review saves tokens, they're wrong — isolation is the efficiency win, not the sequencing.
+**The honest tradeoff:** four extra review passes cost more tokens than skipping review entirely — that's the price of catching a missing tenant-scope check or an untested edge case before you ship it, not after. One of the benefits of using the skill in Claude Code is that your reviewers run as forked subagents, so each one starts fresh instead of carrying the whole growing thread. Claude says isolation wins over sequencing — give it a try and see for yourself.
 
 ## Supported agents
 
