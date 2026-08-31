@@ -1,5 +1,7 @@
 # spec-council
 
+![resumen de spec-council](assets/spec-council-overview.jpg)
+
 *[English](README.md) | Español*
 
 **[Spec Kit](https://github.com/github/spec-kit) te dice qué construir. No te dice qué está mal en tu plan antes de construirlo.**
