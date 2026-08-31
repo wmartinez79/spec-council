@@ -1,6 +1,6 @@
 # spec-council
 
-![resumen de spec-council](assets/spec-council-overview.jpg)
+![resumen de spec-council](assets/spec-council-overview.es.jpg)
 
 *[English](README.md) | Español*
 
