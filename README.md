@@ -34,8 +34,6 @@ Natural language works too: "run spec council on …", "council review this spec
 
 ## How it works
 
-![spec-council run flow: pipeline, sequential or parallel council, synthesis, lessons loop](assets/spec-council-flow.svg)
-
 1. **Spec** — writes `specs/<NNN>-<feature-slug>/spec.md`. If [GitHub Spec Kit](https://github.com/github/spec-kit) is installed in the project (and its own agent-native `speckit-specify` skill is present), this phase delegates to it entirely — real numbering, real git-branch hooks, real quality-checklist validation, not reimplemented. Otherwise this skill resolves its own fresh `specs/NNN-slug/` directory and writes a generic template — never a flat, collision-prone path.
 2. **Plan** — writes `plan.md` into the same feature directory, same delegate-if-present logic.
 3. **Tasks** — writes `tasks.md`, one atomic task per line, same logic.
