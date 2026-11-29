@@ -9,7 +9,7 @@
     {
       "name": "spec-council",
       "source": "./",
-      "description": "Spec-driven development pipeline: specify → plan → tasks, then four-agent council review (Domain, Architecture, Security, QA)"
+      "description": "Spec-driven development pipeline: specify → plan → tasks, then four-agent council review (Domain, Architecture, Security, QA), sequential or parallel with a Devil's Advocate, with a lessons file for rejected findings"
     }
   ]
 }
