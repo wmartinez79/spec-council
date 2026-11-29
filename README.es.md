@@ -34,6 +34,8 @@ También funciona en lenguaje natural: "run spec council on …", "council revie
 
 ## Cómo funciona
 
+![flujo de spec-council: pipeline, consejo secuencial o paralelo, síntesis, ciclo de lecciones](assets/spec-council-flow.es.svg)
+
 1. **Spec** — escribe `specs/<NNN>-<feature-slug>/spec.md`. Si [GitHub Spec Kit](https://github.com/github/spec-kit) está instalado en el proyecto (y su propia skill nativa `speckit-specify` está presente), esta fase delega en ella por completo — numeración real, hooks de rama de git reales, validación real del checklist de calidad, sin reimplementar nada. De lo contrario, esta skill resuelve su propio directorio nuevo `specs/NNN-slug/` y escribe una plantilla genérica — nunca una ruta plana propensa a colisiones.
 2. **Plan** — escribe `plan.md` en el mismo directorio de la funcionalidad, con la misma lógica de delegar si está presente.
 3. **Tasks** — escribe `tasks.md`, una tarea atómica por línea, misma lógica.
