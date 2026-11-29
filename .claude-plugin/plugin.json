@@ -1,7 +1,7 @@
 {
   "name": "spec-council",
   "displayName": "Spec Council",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Spec-driven development pipeline: specify → plan → tasks, then four-agent council review (Domain, Architecture, Security, QA)",
   "author": {
     "name": "William Martinez",

@@ -31,7 +31,7 @@ Reviewers verify claims against your actual source, not just the prose in front 
 
    **Parallel (`--mode parallel`):** the four reviewers run at once without seeing each other (faster, no anchoring on the first reviewer's framing). A fifth reviewer, the **Devil's Advocate**, then merges duplicates, resolves conflicts, and attacks what all four agreed on. All blocks are surfaced together at the end.
 5. **Synthesis** — merges findings into the feature directory's `council/REPORT.md` and appends council-raised blockers to `tasks.md` as new tasks.
-6. **Lessons** — asks which findings were wrong for your project and why, and saves them to `specs/council-lessons.md`. Every later run hands that list to the reviewers, so they stop repeating known false positives. This is the only "memory" the skill has: a plain file you can read, edit, and commit.
+6. **Lessons** — asks which findings were wrong for your project and why, and saves them to `specs/council-lessons.md`. Every later run hands that list to the reviewers, so they stop repeating known false positives. Findings you don't judge (you skip the question, or run with `--auto`) are saved as *unreviewed*: reviewers see them as context, never as a reason to stay quiet, and the next run asks about them again. This is the only "memory" the skill has: a plain file you can read, edit, and commit.
 
 Nothing outside the feature's own `specs/<NNN>-<slug>/` directory is touched (plus `council/` inside it, which this skill owns even when Spec Kit generated everything else), except `specs/council-lessons.md`, and only with your answers.
 

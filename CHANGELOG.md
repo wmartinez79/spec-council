@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet follow strict semver pre-1.0 conventions since 1.0.0 is the first tagged release.
 
+## [1.2.0] — 2026-11-29
+
+- Lessons default save: findings the user doesn't judge (question skipped, dismissed, or `--auto`) are saved under `## Unreviewed` in `specs/council-lessons.md` instead of being lost. Later runs pass them to reviewers as context only, never to suppress a finding, and offer them again for judging. Only findings the user explicitly rejects go under `## Rejected`.
+
 ## [1.1.0] — 2026-11-29
 
 - `--mode parallel`: the four reviewers run at once without seeing each other, then a new Devil's Advocate reviewer (`personas/devils-advocate.md`) merges duplicates, resolves conflicts, and challenges the consensus. Sequential stays the default.

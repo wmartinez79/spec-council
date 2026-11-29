@@ -31,7 +31,7 @@ Los revisores verifican afirmaciones contra tu código real, no solo contra el t
 
    **Paralelo (`--mode parallel`):** los cuatro revisores corren a la vez sin ver los reportes de los demás (más rápido, sin anclarse en el enfoque del primero). Un quinto revisor, el **Devil's Advocate**, luego une duplicados, resuelve conflictos y ataca aquello en lo que los cuatro coincidieron. Todos los bloqueos se muestran juntos al final.
 5. **Synthesis** — combina los hallazgos en `council/REPORT.md` dentro del directorio de la funcionalidad y agrega los bloqueos del consejo a `tasks.md` como nuevas tareas.
-6. **Lessons** — pregunta qué hallazgos no aplicaban a tu proyecto y por qué, y los guarda en `specs/council-lessons.md`. Cada ejecución posterior le pasa esa lista a los revisores para que dejen de repetir falsos positivos conocidos. Es la única "memoria" del skill: un archivo de texto que puedes leer, editar y versionar.
+6. **Lessons** — pregunta qué hallazgos no aplicaban a tu proyecto y por qué, y los guarda en `specs/council-lessons.md`. Cada ejecución posterior le pasa esa lista a los revisores para que dejen de repetir falsos positivos conocidos. Los hallazgos que no evalúas (si saltas la pregunta o usas `--auto`) se guardan como *sin revisar*: los revisores los ven como contexto, nunca como razón para callarse, y la siguiente ejecución vuelve a preguntar por ellos. Es la única "memoria" del skill: un archivo de texto que puedes leer, editar y versionar.
 
 No se toca nada fuera del propio directorio `specs/<NNN>-<slug>/` de la funcionalidad (además de `council/` dentro de él, que esta skill posee incluso cuando Spec Kit generó todo lo demás).
 

@@ -31,7 +31,7 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 - Show the user spec.md before proceeding to plan, unless `--auto` flag passed
 - Council agents run sequentially unless `--mode parallel` was passed (see Phase 4)
 - In sequential mode, if any council agent outputs `BLOCK`, stop and surface findings before continuing. In parallel mode, collect all BLOCKs after the Devil's Advocate finishes and surface them together
-- `specs/council-lessons.md` is the only file outside `<FEATURE_DIR>` you may write, and only in Phase 5.5 with the user's answers
+- `specs/council-lessons.md` is the only file outside `<FEATURE_DIR>` you may write, and only in Phase 5.5
 - **A fixed BLOCKER must be re-verified by a fresh run of the same agent** before continuing — don't take your own amendment's word for it. Feed the agent its own prior report plus the amended artifacts and have it explicitly confirm the fix against source, not just re-read the new prose.
 - **A fixed CONCERN does not require a full agent re-run**, but never leave its origin report silently claiming the issue is still open — append a one-line addendum to that report noting what changed and that it wasn't independently re-verified. An unamended report is a stale record the next agent (or a human) will otherwise trust at face value.
 
@@ -60,7 +60,7 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 
 5. Read `CLAUDE.md` and/or `AGENTS.md` (project root, and nested ones like `api/CLAUDE.md` if present) to load project architecture context. Inject this into every generation prompt and hand it to every council agent below.
 
-6. Read `specs/council-lessons.md` if it exists. Store its entries as `LESSONS` — findings the user rejected in earlier runs, with the reason. Every council agent gets them (see Phase 4). If the file doesn't exist, `LESSONS` is empty; don't create it here.
+6. Read `specs/council-lessons.md` if it exists. Store its `## Rejected` entries as `LESSONS` (findings the user rejected in earlier runs, with the reason) and its `## Unreviewed` entries as `UNREVIEWED` (findings from earlier runs the user never judged). Every council agent gets both (see Phase 4). If the file doesn't exist, both are empty; don't create it here.
 
 `<FEATURE_DIR>` is not known yet at this point — it's resolved during Phase 1, either by Spec Kit's own `speckit-specify` skill or by the fallback logic below.
 
@@ -204,6 +204,11 @@ mkdir -p <FEATURE_DIR>/council
 ```
 Known false positives from earlier runs on this project. Do not raise these again unless this design gives new evidence; if you do, say what is new:
 <LESSONS entries, verbatim>
+```
+If `UNREVIEWED` is non-empty, append this too. These are context, not false positives — never drop a finding because it appears here:
+```
+Raised in earlier runs and never judged by the user. If one applies to this design, raise it again normally and note "also raised in <feature dir>":
+<UNREVIEWED entries, verbatim>
 ```
 
 Each agent runs as its own isolated subagent, not inline in this thread:
@@ -371,15 +376,20 @@ APPROVED | APPROVED_WITH_CONCERNS | BLOCKED
 
 ## Phase 5.5 — Lessons
 
-Skip if there were no BLOCKERs or CONCERNs, or if `--auto` was passed.
+Skip if there were no BLOCKERs or CONCERNs in this run and `UNREVIEWED` is empty.
 
-1. Ask the user (structured-choice tool if available, multi-select): "Were any of these findings wrong or not applicable to this project?" List each BLOCKER and CONCERN by its short title, plus "None".
-2. For each one picked, ask for a one-line reason (or offer to infer it from the user's earlier answers in this run).
-3. Append to `specs/council-lessons.md` (create it with a `# Council Lessons` heading if missing), one line each:
-   ```
-   - <YYYY-MM-DD> <reviewer>: "<finding, ≤15 words>" — rejected: <reason> (<FEATURE_DIR>)
-   ```
-4. Keep the file useful: skip an entry that repeats an existing one (update its date instead), and if the file passes 40 entries, show the oldest ones and ask the user which to drop.
+`specs/council-lessons.md` has two sections (create the file with `# Council Lessons`, `## Rejected`, `## Unreviewed` if missing):
+```
+## Rejected
+- <YYYY-MM-DD> <reviewer>: "<finding, ≤15 words>" — rejected: <reason> (<FEATURE_DIR>)
+## Unreviewed
+- <YYYY-MM-DD> <reviewer> <BLOCKER|CONCERN>: "<finding, ≤15 words>" (<FEATURE_DIR>)
+```
+
+1. Unless `--auto` was passed, ask the user (structured-choice tool if available, multi-select): "Were any of these findings wrong or not applicable to this project?" List each BLOCKER and CONCERN from this run by its short title, then each `UNREVIEWED` entry from earlier runs, plus "None".
+2. For each one picked, ask for a one-line reason (or offer to infer it from the user's earlier answers in this run). Add it under `## Rejected`; if it came from `## Unreviewed`, remove it there.
+3. **Default save.** Every finding from this run that wasn't rejected is still saved, under `## Unreviewed`, when the user skipped the question, dismissed it without answering, answered without covering it, or `--auto` was passed. If the user explicitly answered "None", findings from this run are confirmed valid: don't add them, and remove any `## Unreviewed` entries the user was shown. Never put a finding under `## Rejected` without the user's answer.
+4. Keep the file useful: skip an entry that repeats an existing one (update its date instead). If `## Rejected` passes 40 entries, show the oldest and ask which to drop. If `## Unreviewed` passes 40, drop the oldest silently — they were never judged.
 5. If a rejection exposed a stale rule in `CLAUDE.md`/`AGENTS.md` (the reviewer was right to trust it, the doc was wrong), tell the user which line to fix — don't edit it yourself.
 
 Then print:
