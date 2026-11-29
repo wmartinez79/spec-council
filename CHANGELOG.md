@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format loosely follows 
 ## [1.1.0] — 2026-11-29
 
 - `--mode parallel`: the four reviewers run at once without seeing each other, then a new Devil's Advocate reviewer (`personas/devils-advocate.md`) merges duplicates, resolves conflicts, and challenges the consensus. Sequential stays the default.
+- Domain Reviewer no longer assumes money must be integer cents; it checks the project's own documented representation (decimal projects were getting false BLOCKERs).
 - Lessons: after synthesis, the user marks findings that were wrong for the project; they're saved to `specs/council-lessons.md` and passed to every reviewer on later runs so known false positives stop coming back.
 
 ## [1.0.0] — 2026-08-30

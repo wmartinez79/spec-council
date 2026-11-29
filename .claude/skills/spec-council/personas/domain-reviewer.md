@@ -25,7 +25,7 @@ You'll be told the feature directory for this run (e.g. `specs/012-quote-export-
 - Creation invariants and update invariants are distinguished where they differ.
 
 ### 3. Financial design (skip if the feature has no monetary data)
-- Monetary fields are planned as integers (cents/minor units), never floats.
+- Monetary fields follow the project's documented money representation (integer minor units, or a fixed-precision decimal with stated rounding rules). Flag binary floats for stored amounts, and flag a plan that rounds at a different step or precision than the project's docs say.
 - Tax, discount, and total calculations specify a rounding strategy.
 - Billing or charge flows are designed for idempotency.
 - Concurrency strategy is defined for financial operations (optimistic locking, atomic updates).
