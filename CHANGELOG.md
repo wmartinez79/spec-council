@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project doesn't yet follow strict semver pre-1.0 conventions since 1.0.0 is the first tagged release.
 
+## [1.1.0] — 2026-11-29
+
+- `--mode parallel`: the four reviewers run at once without seeing each other, then a new Devil's Advocate reviewer (`personas/devils-advocate.md`) merges duplicates, resolves conflicts, and challenges the consensus. Sequential stays the default.
+- Lessons: after synthesis, the user marks findings that were wrong for the project; they're saved to `specs/council-lessons.md` and passed to every reviewer on later runs so known false positives stop coming back.
+
 ## [1.0.0] — 2026-08-30
 
 First tagged release. Spec → plan → tasks pipeline plus four-agent adversarial council review (Domain, Architecture, Security, QA), installable as a Claude Code plugin and a Cursor Skill from the same `.claude/skills/spec-council/` directory.

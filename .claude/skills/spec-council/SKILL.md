@@ -1,10 +1,12 @@
 ---
 name: spec-council
 description: >
-  Spec-driven development pipeline (specify → plan → tasks) followed by sequential council review.
+  Spec-driven development pipeline (specify → plan → tasks) followed by council review.
   Four specialized agents — Domain Reviewer, Architecture Guardian, Security Auditor, QA Planner —
-  each critique the artifacts in turn, building on prior findings. Blockers automatically surface
-  as new tasks. Trigger: /spec-council, "run spec council", "council review this spec",
+  critique the artifacts sequentially (default, each builds on prior findings) or in parallel
+  (--mode parallel, then a Devil's Advocate merges and attacks the consensus). Blockers surface
+  as new tasks; rejected findings are saved as lessons so later runs stop repeating them.
+  Trigger: /spec-council, "run spec council", "council review this spec",
   "council review <feature description>".
 allowed-tools:
   - Read
@@ -27,8 +29,9 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
 - Never write directly into `.specify/` yourself — that's GitHub Spec Kit's own infrastructure (`templates/`, `scripts/`, `memory/`, `feature.json`, `integration.json`). If Spec Kit's own skills are installed (see Phase 0), delegate to them and let them manage that state; you never touch it directly.
 - The only directory you write into yourself is this run's feature directory (`<FEATURE_DIR>`, resolved in Phase 0/1) — specifically its `council/` subdirectory always, and its `spec.md`/`plan.md`/`tasks.md` only when Spec Kit's own skills aren't installed and you're using the fallback templates.
 - Show the user spec.md before proceeding to plan, unless `--auto` flag passed
-- Council agents run sequentially — never in parallel
-- If any council agent outputs `BLOCK`, stop and surface findings before continuing
+- Council agents run sequentially unless `--mode parallel` was passed (see Phase 4)
+- In sequential mode, if any council agent outputs `BLOCK`, stop and surface findings before continuing. In parallel mode, collect all BLOCKs after the Devil's Advocate finishes and surface them together
+- `specs/council-lessons.md` is the only file outside `<FEATURE_DIR>` you may write, and only in Phase 5.5 with the user's answers
 - **A fixed BLOCKER must be re-verified by a fresh run of the same agent** before continuing — don't take your own amendment's word for it. Feed the agent its own prior report plus the amended artifacts and have it explicitly confirm the fix against source, not just re-read the new prose.
 - **A fixed CONCERN does not require a full agent re-run**, but never leave its origin report silently claiming the issue is still open — append a one-line addendum to that report noting what changed and that it wasn't independently re-verified. An unamended report is a stale record the next agent (or a human) will otherwise trust at face value.
 
@@ -50,11 +53,14 @@ You are running the `/spec-council` skill. Execute all phases in order. Do not s
    ```
    Store as `HAS_SPECKIT_SKILLS` (true/false). These are real, comprehensive skills (git branch hooks, `[NEEDS CLARIFICATION]` handling, quality-checklist validation) — when present, Phases 1–3 below delegate to them entirely rather than reimplementing any of that.
 
-4. Get the feature description:
+4. Get the feature description and flags:
+   - Strip flags from the arguments first: `--auto`, and `--mode sequential|parallel` (store as `MODE`, default `sequential`; any other value → ask the user).
    - If the skill was invoked with arguments (e.g. `/spec-council add password reset`), use those as the description.
    - If no arguments, ask the user (via a structured-choice tool like Claude Code's `AskUserQuestion` if available, otherwise plain chat text): "What feature or change should I spec out? Describe it in 1–3 sentences."
 
 5. Read `CLAUDE.md` and/or `AGENTS.md` (project root, and nested ones like `api/CLAUDE.md` if present) to load project architecture context. Inject this into every generation prompt and hand it to every council agent below.
+
+6. Read `specs/council-lessons.md` if it exists. Store its entries as `LESSONS` — findings the user rejected in earlier runs, with the reason. Every council agent gets them (see Phase 4). If the file doesn't exist, `LESSONS` is empty; don't create it here.
 
 `<FEATURE_DIR>` is not known yet at this point — it's resolved during Phase 1, either by Spec Kit's own `speckit-specify` skill or by the fallback logic below.
 
@@ -182,7 +188,23 @@ By this point `<FEATURE_DIR>` is known (from Phase 1, either via `.specify/featu
 mkdir -p <FEATURE_DIR>/council
 ```
 
-Run 4 agents **sequentially, one isolated subagent per reviewer**. This is a design choice, not a tool limitation — each reviewer explicitly builds on the prior ones' findings, so later agents need earlier reports to already exist. Run them in parallel and you lose that (each would start from zero findings), even on a runtime that supports parallel spawns.
+**Two modes**, picked by `MODE` from Phase 0:
+
+| | `sequential` (default) | `parallel` |
+|---|---|---|
+| Order | Agents 1→2→3→4, each reads earlier reports | Agents 1–4 at once, none sees the others; then Agent 5 (Devil's Advocate) |
+| Strength | Findings compound (a security fix shapes QA's tests) | Faster; no anchoring on the first reviewer's framing |
+| BLOCK | Stop after the agent that blocked | Surface all BLOCKs after Agent 5 |
+
+**Sequential:** run the 4 agents below one after another, exactly as written.
+
+**Parallel:** spawn Agents 1–4 in a **single message** (four isolated subagents at once). Use the same prompts below, but give each agent only the spec/plan/tasks/constitution lines — drop every `council/0N-*.md` line — and add: `Parallel mode: no other council reports exist yet. Skip any instruction to read or build on prior reports.` After all four have written their reports, run **Agent 5 — Devil's Advocate** below. Then check all five reports for BLOCK and handle them together, with the same question as Agent 1.
+
+**Lessons:** if `LESSONS` is non-empty, append this block to every agent prompt (both modes, Agent 5 included):
+```
+Known false positives from earlier runs on this project. Do not raise these again unless this design gives new evidence; if you do, say what is new:
+<LESSONS entries, verbatim>
+```
 
 Each agent runs as its own isolated subagent, not inline in this thread:
 - **Claude Code**: the `Agent` tool with `subagent_type: "fork"`.
@@ -276,13 +298,34 @@ Check for BLOCK before continuing.
 
 ---
 
+### Agent 5 — Devil's Advocate (parallel mode only)
+
+**Prompt:**
+```
+<PERSONA: personas/devils-advocate.md>
+
+Feature directory for this run: <FEATURE_DIR>
+
+Also read:
+- <FEATURE_DIR>/spec.md
+- <FEATURE_DIR>/plan.md
+- <FEATURE_DIR>/tasks.md
+- <FEATURE_DIR>/council/01-domain.md
+- <FEATURE_DIR>/council/02-architecture.md
+- <FEATURE_DIR>/council/03-security.md
+- <FEATURE_DIR>/council/04-qa.md
+```
+
+---
+
 ## Phase 5 — Synthesis
 
-1. Read all four council reports from `<FEATURE_DIR>/council/`:
+1. Read all council reports from `<FEATURE_DIR>/council/`:
    - `01-domain.md`
    - `02-architecture.md`
    - `03-security.md`
    - `04-qa.md`
+   - `05-devils-advocate.md` (parallel mode only — use its Merged Findings as the deduplicated list, and apply its Downgrades)
 
    Before tallying, check each report against the *current* state of `spec.md`/`plan.md`/`tasks.md`: if a CONCERN was fixed by direct edit after that report was written and the report was never re-verified (see Hard Rules), don't count it as open in the summary table below — but say so explicitly ("functionally resolved, report not re-verified — see note") rather than silently dropping it or silently presenting it as still-open. Both are dishonest; only a labeled reconciliation is accurate.
 
@@ -305,6 +348,9 @@ Check for BLOCK before continuing.
 | Architecture Guardian | <verdict> | <count> | <count> |
 | Security Auditor | <verdict> | <count> | <count> |
 | QA Planner | <verdict> | <count> | <count> |
+| Devil's Advocate (parallel only) | <verdict> | <count> | <count> |
+
+Mode: sequential | parallel
 
 ## All Blockers
 <list from all reports>
@@ -321,7 +367,22 @@ APPROVED | APPROVED_WITH_CONCERNS | BLOCKED
 
 5. Show the user `<FEATURE_DIR>/tasks.md` (final) and `<FEATURE_DIR>/council/REPORT.md`.
 
-6. Print:
+---
+
+## Phase 5.5 — Lessons
+
+Skip if there were no BLOCKERs or CONCERNs, or if `--auto` was passed.
+
+1. Ask the user (structured-choice tool if available, multi-select): "Were any of these findings wrong or not applicable to this project?" List each BLOCKER and CONCERN by its short title, plus "None".
+2. For each one picked, ask for a one-line reason (or offer to infer it from the user's earlier answers in this run).
+3. Append to `specs/council-lessons.md` (create it with a `# Council Lessons` heading if missing), one line each:
+   ```
+   - <YYYY-MM-DD> <reviewer>: "<finding, ≤15 words>" — rejected: <reason> (<FEATURE_DIR>)
+   ```
+4. Keep the file useful: skip an entry that repeats an existing one (update its date instead), and if the file passes 40 entries, show the oldest ones and ask the user which to drop.
+5. If a rejection exposed a stale rule in `CLAUDE.md`/`AGENTS.md` (the reviewer was right to trust it, the doc was wrong), tell the user which line to fix — don't edit it yourself.
+
+Then print:
 > "Council complete. Artifacts in `<FEATURE_DIR>`. Pick up tasks in your task manager or your usual implementation flow."
 
 ---
@@ -361,7 +422,9 @@ specs/<NNN>-<feature-slug>/     ← <FEATURE_DIR>. Number/slug chosen by Spec Ki
     02-architecture.md
     03-security.md
     04-qa.md
+    05-devils-advocate.md  ← parallel mode only
     REPORT.md      ← Phase 5
+specs/council-lessons.md   ← Phase 5.5, shared by every run in this project
 ```
 
 If Spec Kit's own skills are installed, `spec.md`/`plan.md`/`tasks.md` (and anything else it creates, like `checklists/`) are entirely its own output — this skill only ever adds the `council/` subdirectory alongside them.

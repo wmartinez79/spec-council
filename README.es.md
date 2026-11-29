@@ -25,10 +25,13 @@ Los revisores verifican afirmaciones contra tu código real, no solo contra el t
    - Security Auditor
    - QA Planner
 
-   Cada revisor es adversarial por diseño — cada persona tiene instrucciones de asumir que su área está rota hasta que los artefactos demuestren lo contrario (reglas de dominio, encaje arquitectónico, seguridad/aislamiento, cobertura de pruebas). No hay un rol separado de "abogado del diablo"; el escepticismo es la postura por defecto de los cuatro, no un añadido.
+   Cada revisor es adversarial por diseño — cada persona tiene instrucciones de asumir que su área está rota hasta que los artefactos demuestren lo contrario (reglas de dominio, encaje arquitectónico, seguridad/aislamiento, cobertura de pruebas).
 
-   Cualquier revisor puede emitir `BLOCK`; un bloqueo pausa la ejecución y muestra el hallazgo antes de continuar.
+   **Secuencial (por defecto):** cada revisor lee los reportes anteriores y construye sobre ellos. Cualquier revisor puede emitir `BLOCK`; un bloqueo pausa la ejecución y muestra el hallazgo antes de continuar.
+
+   **Paralelo (`--mode parallel`):** los cuatro revisores corren a la vez sin ver los reportes de los demás (más rápido, sin anclarse en el enfoque del primero). Un quinto revisor, el **Devil's Advocate**, luego une duplicados, resuelve conflictos y ataca aquello en lo que los cuatro coincidieron. Todos los bloqueos se muestran juntos al final.
 5. **Synthesis** — combina los hallazgos en `council/REPORT.md` dentro del directorio de la funcionalidad y agrega los bloqueos del consejo a `tasks.md` como nuevas tareas.
+6. **Lessons** — pregunta qué hallazgos no aplicaban a tu proyecto y por qué, y los guarda en `specs/council-lessons.md`. Cada ejecución posterior le pasa esa lista a los revisores para que dejen de repetir falsos positivos conocidos. Es la única "memoria" del skill: un archivo de texto que puedes leer, editar y versionar.
 
 No se toca nada fuera del propio directorio `specs/<NNN>-<slug>/` de la funcionalidad (además de `council/` dentro de él, que esta skill posee incluso cuando Spec Kit generó todo lo demás).
 

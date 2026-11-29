@@ -25,12 +25,15 @@ Reviewers verify claims against your actual source, not just the prose in front 
    - Security Auditor
    - QA Planner
 
-   Every reviewer is adversarial by design — each persona is instructed to assume its area is broken until the artifacts prove otherwise (domain rules, architecture fit, security/isolation, test coverage). There's no separate "devil's advocate" role; skepticism is the default posture for all four, not a bolt-on.
+   Every reviewer is adversarial by design — each persona is instructed to assume its area is broken until the artifacts prove otherwise (domain rules, architecture fit, security/isolation, test coverage).
 
-   Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing.
+   **Sequential (default):** each reviewer reads the earlier reports and builds on them. Any reviewer can `BLOCK`; a block pauses the run and surfaces the finding before continuing.
+
+   **Parallel (`--mode parallel`):** the four reviewers run at once without seeing each other (faster, no anchoring on the first reviewer's framing). A fifth reviewer, the **Devil's Advocate**, then merges duplicates, resolves conflicts, and attacks what all four agreed on. All blocks are surfaced together at the end.
 5. **Synthesis** — merges findings into the feature directory's `council/REPORT.md` and appends council-raised blockers to `tasks.md` as new tasks.
+6. **Lessons** — asks which findings were wrong for your project and why, and saves them to `specs/council-lessons.md`. Every later run hands that list to the reviewers, so they stop repeating known false positives. This is the only "memory" the skill has: a plain file you can read, edit, and commit.
 
-Nothing outside the feature's own `specs/<NNN>-<slug>/` directory is touched (plus `council/` inside it, which this skill owns even when Spec Kit generated everything else).
+Nothing outside the feature's own `specs/<NNN>-<slug>/` directory is touched (plus `council/` inside it, which this skill owns even when Spec Kit generated everything else), except `specs/council-lessons.md`, and only with your answers.
 
 ## Supported agents
 
