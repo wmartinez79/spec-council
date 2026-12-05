@@ -1,5 +1,7 @@
 # spec-council
 
+*by [MarCor Solutions](https://marcorsolutions.com/en/?ref=spec-council)*
+
 ![spec-council overview](assets/spec-council-overview.jpg)
 
 *English | [Español](README.es.md)*
@@ -92,6 +94,10 @@ The five review personas (the four reviewers plus the Devil's Advocate used in p
 ## Changelog
 
 [CHANGELOG.md](CHANGELOG.md)
+
+## Who's behind it
+
+Built by [MarCor Solutions](https://marcorsolutions.com/en/?ref=spec-council). We use Spec Council to plan every feature of [MarCor ERP](https://marcorerp.com/?ref=spec-council), our multi-tenant ERP for small manufacturing and print businesses, before any code is written.
 
 ## License
 

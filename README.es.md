@@ -1,5 +1,7 @@
 # spec-council
 
+*por [MarCor Solutions](https://marcorsolutions.com/?ref=spec-council)*
+
 ![resumen de spec-council](assets/spec-council-overview.es.jpg)
 
 *[English](README.md) | Español*
@@ -92,6 +94,10 @@ Las cinco personas de revisión (los cuatro revisores más el Devil's Advocate d
 ## Historial de cambios
 
 [CHANGELOG.md](CHANGELOG.md)
+
+## Quién está detrás
+
+Creado por [MarCor Solutions](https://marcorsolutions.com/?ref=spec-council). Usamos Spec Council para planificar cada funcionalidad de [MarCor ERP](https://marcorerp.com/?ref=spec-council), nuestro ERP multiempresa para negocios de manufactura e impresión, antes de escribir una sola línea de código.
 
 ## Licencia
 
